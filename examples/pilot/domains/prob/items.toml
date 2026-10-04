@@ -1,0 +1,351 @@
+# Банк задач пилотного домена (docs/ASSESSMENT.md, «Банк задач»).
+#
+# [[item]]     — постоянная задача: ответ (numeric, choice) или рубрика
+#                (free, code, task — оценивает Examiner в чистом контексте).
+# [[template]] — параметрический шаблон: вариант «id#N» строится из N,
+#                ответ считает формула; dpl item gen берёт свежий N сам.
+#
+# Ключи и рубрики учащийся не читает до попытки: банк открывает
+# Examiner, а учебная сессия — только текст задачи (prompts/README.md,
+# «Информационные барьеры»).
+
+# ---- prob.ratio ----
+
+[[item]]
+id = "ratio.know.percent"
+competency = "prob.ratio"
+gate = "knowledge"
+format = "choice"
+text = "Доля 0,035 — это: (а) 0,35%; (б) 3,5%; (в) 35%"
+answer = "б"
+
+[[item]]
+id = "ratio.recall.freq"
+competency = "prob.ratio"
+gate = "recall"
+format = "free"
+text = "Без записей: как перевести вероятность 0,2% в натуральную частоту на 10 000 человек и обратно? Зачем это нужно в задачах на вероятность?"
+rubric = "20 из 10 000 и обратно 20/10000 = 0,002; натуральные частоты делают видимыми базовые количества. Нет перевода в обе стороны — не засчитано."
+
+[[template]]
+id = "ratio.share"
+competency = "prob.ratio"
+gate = "application"
+format = "numeric"
+text = "За неделю пришло {n} писем, из них {k} — спам. Какая доля писем — спам? Ответ — десятичной дробью."
+answer = "k / n"
+tolerance = 0.001
+constraint = "k < n"
+[template.params]
+n = [200, 250, 400, 500, 800]
+k = [10, 20, 30, 40, 50]
+
+[[item]]
+id = "ratio.debug"
+competency = "prob.ratio"
+gate = "error_detection"
+format = "free"
+text = "Коллега пишет: «Ошибок стало на 10% больше, а потом ещё на 10% больше — итого на 20%». Найдите ошибку и посчитайте верно."
+rubric = "Проценты от разных баз: 1,1 × 1,1 = 1,21, то есть +21%. Найдена ошибка и дан верный ответ — засчитано."
+
+# ---- prob.basic ----
+
+[[item]]
+id = "basic.know.define"
+competency = "prob.basic"
+gate = "knowledge"
+format = "choice"
+text = "Вероятность события «сборка прошла», если P(сборка упала) = 0,1: (а) 0,1; (б) 0,9; (в) нельзя сказать"
+answer = "б"
+
+[[item]]
+id = "basic.recall"
+competency = "prob.basic"
+gate = "recall"
+format = "free"
+text = "Своими словами: что такое вероятность события и почему P(не A) = 1 − P(A)?"
+rubric = "Доля исходов (или частота в длинной серии); A и не A несовместны и покрывают всё. Нет обоснования дополнения — не засчитано."
+
+[[template]]
+id = "basic.complement"
+competency = "prob.basic"
+gate = "application"
+format = "numeric"
+text = "Вероятность, что ночная сборка упадёт, — {p}. Какова вероятность, что она пройдёт?"
+answer = "1 - p"
+tolerance = 0.001
+[template.params]
+p = [0.03, 0.07, 0.12, 0.2, 0.35]
+
+# ---- prob.conditional ----
+
+[[item]]
+id = "cond.define"
+competency = "prob.conditional"
+gate = "knowledge"
+format = "choice"
+text = "P(A|B) — это: (а) доля A среди всех случаев; (б) доля A среди случаев, где произошло B; (в) доля B среди случаев, где произошло A"
+answer = "б"
+
+[[item]]
+id = "cond.inverse"
+competency = "prob.conditional"
+gate = "knowledge"
+format = "choice"
+text = "P(тучи | дождь) = 0,95. Верно ли, что P(дождь | тучи) = 0,95? (да / нет / нельзя сказать без данных)"
+answer = "нет"
+
+[[template]]
+id = "cond.table"
+competency = "prob.conditional"
+gate = "application"
+format = "numeric"
+text = "Из {n} прогонов тестов {b} упали. Баг в модуле X был в {a} прогонах, из них упали {ab}. Найдите вероятность бага в X при условии, что прогон упал."
+answer = "ab / b"
+tolerance = 0.005
+constraint = "ab < a and ab < b"
+[template.params]
+n = [1000, 2000]
+a = [50, 80, 120]
+b = [100, 150, 200]
+ab = [30, 40, 45]
+
+[[item]]
+id = "cond.recall"
+competency = "prob.conditional"
+gate = "recall"
+format = "free"
+text = "Без записей: определение P(A|B) через P(A и B), и почему в общем случае P(A|B) ≠ P(B|A)."
+rubric = "P(A|B) = P(A∩B)/P(B); знаменатели разные — P(B) и P(A). Пример расхождения засчитывается как плюс."
+
+[[item]]
+id = "cond.debug.inverse"
+competency = "prob.conditional"
+gate = "error_detection"
+format = "free"
+text = "Коллега: «92% упавших сборок содержат правки CMake — значит, правка CMake роняет сборку в 92% случаев». Найдите ошибку."
+rubric = "Дано P(правка CMake | упала), а утверждается P(упала | правка CMake); нужна доля сборок с правками CMake. Названо направление условия — засчитано."
+
+[[item]]
+id = "cond.own_example"
+competency = "prob.conditional"
+gate = "independent"
+format = "task"
+text = "Придумайте пример из своей работы, где P(A|B) и P(B|A) сильно различаются; постройте таблицу частот и посчитайте обе."
+rubric = "Свой пример (не из урока), таблица 2×2 согласована, обе вероятности верны, различие объяснено через базовые частоты."
+
+# ---- prob.bayes.k ----
+
+[[item]]
+id = "bayes.k.terms"
+competency = "prob.bayes.k"
+gate = "knowledge"
+format = "choice"
+text = "В P(H|E) = P(E|H)·P(H)/P(E) величина P(H) — это: (а) правдоподобие; (б) априорная вероятность; (в) апостериорная вероятность"
+answer = "б"
+
+[[item]]
+id = "bayes.k.formula"
+competency = "prob.bayes.k"
+gate = "recall"
+format = "free"
+text = "Без записей: запишите теорему Байеса и смысл каждого члена; как найти P(E) через полную вероятность?"
+rubric = "Формула, смысл P(H), P(E|H), P(E), P(H|E); P(E) = P(E|H)P(H) + P(E|¬H)P(¬H). Нет полной вероятности — не засчитано."
+
+[[item]]
+id = "bayes.k.derive"
+competency = "prob.bayes.k"
+gate = "recall"
+format = "free"
+text = "Выведите теорему Байеса из определения условной вероятности."
+rubric = "P(H∩E) = P(H|E)P(E) = P(E|H)P(H) → деление на P(E). Вывод без пропуска шага — засчитано."
+
+# ---- prob.bayes.s ----
+
+[[item]]
+id = "bayes.s.identify"
+competency = "prob.bayes.s"
+gate = "knowledge"
+format = "choice"
+text = "Болезнь у 1% людей; тест находит её в 95% случаев и ошибается у 9% здоровых. Какое число здесь — априорная вероятность? (а) 95%; (б) 1%; (в) 9%"
+answer = "б"
+
+[[item]]
+id = "bayes.s.identify2"
+competency = "prob.bayes.s"
+gate = "knowledge"
+format = "choice"
+text = "Какое число чаще всего забывают в задаче «вероятность гипотезы после наблюдения»? (а) чувствительность; (б) базовую частоту гипотезы; (в) число наблюдений"
+answer = "б"
+
+[[template]]
+id = "bayes.screening"
+competency = "prob.bayes.s"
+gate = "application"
+format = "numeric"
+text = "Болезнь встречается у {prev_pct}% людей. Тест находит её с вероятностью {sens_pct}%, а у здоровых даёт ложноположительный результат в {fpr_pct}% случаев. Тест положительный. Какова вероятность болезни? Ответ — десятичной дробью с точностью до 0,01."
+answer = "prev * sens / (prev * sens + (1 - prev) * fpr)"
+tolerance = 0.01
+[template.params]
+prev = [0.005, 0.01, 0.02, 0.03]
+sens = [0.9, 0.95, 0.99]
+fpr = [0.05, 0.08, 0.1]
+[template.derived]
+prev_pct = "prev * 100"
+sens_pct = "sens * 100"
+fpr_pct = "fpr * 100"
+
+[[item]]
+id = "bayes.s.recall"
+competency = "prob.bayes.s"
+gate = "recall"
+format = "free"
+text = "Без записей: опишите шаги решения задачи «вероятность гипотезы при наблюдении» через натуральные частоты."
+rubric = "Взять 10 000 (или подобное); разделить по гипотезе базовой частотой; в каждой группе — доля с признаком; ответ = с признаком и гипотезой / все с признаком."
+
+[[item]]
+id = "bayes.s.recall2"
+competency = "prob.bayes.s"
+gate = "recall"
+format = "free"
+text = "Объясните без формул, почему при редкой болезни даже точный тест даёт много ложных тревог."
+rubric = "Здоровых намного больше; малая доля ложных срабатываний от большой группы сравнима с долей истинных от малой."
+
+[[item]]
+id = "bayes.debug.sens"
+competency = "prob.bayes.s"
+gate = "error_detection"
+format = "free"
+text = "Решение: «тест точен на 95%, значит, при положительном тесте болезнь с вероятностью 95%». Найдите ошибку и исправьте ход решения."
+rubric = "Чувствительность P(+|болен) выдана за P(болен|+); нужны базовая частота и ложноположительные. Ошибка названа и ход исправлен — засчитано."
+
+[[item]]
+id = "bayes.debug.base_rate"
+competency = "prob.bayes.s"
+gate = "error_detection"
+format = "free"
+text = "Решение: «P(H|E) = P(E|H)·P(H) = 0,9 · 0,02 = 0,018». Что пропущено и каков верный ответ при P(E|¬H) = 0,05?"
+rubric = "Пропущено деление на P(E) = 0,9·0,02 + 0,05·0,98 = 0,067; ответ ≈ 0,27."
+
+[[item]]
+id = "bayes.s.own_case"
+competency = "prob.bayes.s"
+gate = "independent"
+format = "task"
+text = "Возьмите реальное решение из своей работы, где есть гипотеза и признак; оцените базовую частоту и вероятности признака по своим данным, посчитайте апостериорную вероятность и назовите, какая оценка ненадёжна."
+rubric = "Свой контекст; параметры оценены по данным, источник назван; расчёт верен; названа самая ненадёжная оценка и как она меняет вывод."
+
+[[item]]
+id = "bayes.s.own_case2"
+competency = "prob.bayes.s"
+gate = "independent"
+format = "task"
+text = "Повторите разбор на другом своём решении — другая гипотеза, другие данные; в конце сравните с интуитивной оценкой, данной до расчёта."
+rubric = "Как в bayes.s.own_case, плюс записанная до расчёта интуитивная оценка и разбор расхождения."
+
+[[template]]
+id = "bayes.two_tests"
+competency = "prob.bayes.s"
+gate = "novel"
+format = "numeric"
+text = "Болезнь встречается у {prev_pct}% людей. Тест: чувствительность {sens_pct}%, ложноположительный результат у {fpr_pct}% здоровых. Два независимых теста подряд оказались положительными. Какова вероятность болезни? Точность — 0,01."
+answer = "prev * sens ** 2 / (prev * sens ** 2 + (1 - prev) * fpr ** 2)"
+tolerance = 0.01
+[template.params]
+prev = [0.005, 0.01, 0.02]
+sens = [0.9, 0.95]
+fpr = [0.05, 0.1]
+[template.derived]
+prev_pct = "prev * 100"
+sens_pct = "sens * 100"
+fpr_pct = "fpr * 100"
+
+[[template]]
+id = "bayes.reverse"
+competency = "prob.bayes.s"
+gate = "novel"
+format = "numeric"
+context = "обратная задача: по апостериорной найти априорную"
+text = "Тест с чувствительностью {sens_pct}% и ложноположительным результатом у {fpr_pct}% здоровых. Среди людей с положительным тестом больны {post_pct}%. Какова распространённость болезни? Ответ — десятичной дробью, точность 0,005."
+answer = "prev"
+tolerance = 0.005
+[template.params]
+prev = [0.01, 0.02, 0.05, 0.1]
+sens = [0.9, 0.95]
+fpr = [0.05, 0.1]
+[template.derived]
+post_pct = "round(100 * prev * sens / (prev * sens + (1 - prev) * fpr), 1)"
+sens_pct = "sens * 100"
+fpr_pct = "fpr * 100"
+
+[[template]]
+id = "bayes.spam"
+competency = "prob.bayes.s"
+gate = "transfer"
+format = "numeric"
+context = "фильтр спама"
+text = "{spam_pct}% писем — спам. Слово «выигрыш» встречается в {ws_pct}% спама и в {wh_pct}% обычных писем. Письмо содержит это слово. Какова вероятность, что это спам? Точность — 0,01."
+answer = "spam * ws / (spam * ws + (1 - spam) * wh)"
+tolerance = 0.01
+[template.params]
+spam = [0.2, 0.3, 0.4]
+ws = [0.3, 0.4, 0.5]
+wh = [0.01, 0.02, 0.05]
+[template.derived]
+spam_pct = "spam * 100"
+ws_pct = "ws * 100"
+wh_pct = "wh * 100"
+
+[[template]]
+id = "bayes.bugs"
+competency = "prob.bayes.s"
+gate = "transfer"
+format = "numeric"
+context = "разбор падений CI"
+text = "Из прошлых падений ночной сборки {bug_pct}% были из-за настоящего бага, остальные — из-за нестабильного теста. Тест X падает при баге в {fb_pct}% случаев, без бага — в {ff_pct}%. Тест X упал. Какова вероятность настоящего бага? Точность — 0,01."
+answer = "bug * fb / (bug * fb + (1 - bug) * ff)"
+tolerance = 0.01
+[template.params]
+bug = [0.1, 0.2, 0.3]
+fb = [0.7, 0.8, 0.9]
+ff = [0.1, 0.2, 0.3]
+[template.derived]
+bug_pct = "bug * 100"
+fb_pct = "fb * 100"
+ff_pct = "ff * 100"
+
+[[template]]
+id = "bayes.ab"
+competency = "prob.bayes.s"
+gate = "transfer"
+format = "numeric"
+context = "A/B-тесты"
+text = "Из гипотез, которые команда проверяет A/B-тестами, {true_pct}% действительно улучшают метрику. Тест с мощностью {power_pct}% и уровнем значимости {alpha_pct}% показал значимый результат. Какова вероятность, что улучшение реально? Точность — 0,01."
+answer = "t * power / (t * power + (1 - t) * alpha)"
+tolerance = 0.01
+[template.params]
+t = [0.1, 0.2, 0.3]
+power = [0.5, 0.8]
+alpha = [0.05, 0.1]
+[template.derived]
+true_pct = "t * 100"
+power_pct = "power * 100"
+alpha_pct = "alpha * 100"
+
+[[template]]
+id = "bayes.fraud"
+competency = "prob.bayes.s"
+gate = "transfer"
+format = "numeric"
+context = "антифрод"
+text = "Мошеннические платежи — {fraud_pct}% всех платежей. Система помечает {tp_pct}% мошеннических и {fp_pct}% честных платежей. Платёж помечен. Какова вероятность мошенничества? Точность — 0,01."
+answer = "fraud * tp / (fraud * tp + (1 - fraud) * fp)"
+tolerance = 0.01
+[template.params]
+fraud = [0.01, 0.02, 0.05]
+tp = [0.8, 0.9, 0.95]
+fp = [0.01, 0.02, 0.03]
+[template.derived]
+fraud_pct = "fraud * 100"
+tp_pct = "tp * 100"
+fp_pct = "fp * 100"

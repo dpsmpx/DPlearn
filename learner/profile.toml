@@ -1,0 +1,9 @@
+# Профиль учащегося: бюджет времени и ограничения (docs/PROTOCOLS.md,
+# «Старт», шаг 2). Значения ниже — заглушки: заменить своими и убрать
+# пометку dpl:fill — tools/check/run.sh напоминает о ней.
+# dpl:fill — реальный бюджет времени и ограничения
+
+[profile]
+weekly_minutes = 300
+session_minutes = 45
+constraints = []
