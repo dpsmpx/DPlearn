@@ -62,7 +62,8 @@ def explain(state, cid):
         out.append("  блокирует: " + ", ".join(c.blocked_by))
     out.append("  попытки (дата · id · ворота · режим · поддержка · проверяющий · свежесть · задержка → q · результат):")
     for a in c.attempts[-12:]:
-        out.append(f"    {a.date} {a.id} {a.gate} {a.mode} {a.support} {a.grader} {a.fresh} "
+        grader = a.grader if a.grader_eff == a.grader else f"{a.grader}→{a.grader_eff}"
+        out.append(f"    {a.date} {a.id} {a.gate} {a.mode} {a.support} {grader} {a.fresh} "
                    f"{'—' if a.delay is None else str(a.delay) + 'д'} → q{a.q} · "
                    f"{'✓' if a.success else '✗'} {a.performance}"
                    + (f" · ув. {a.confidence}" if a.confidence is not None else "")
@@ -226,9 +227,10 @@ def weekly(defs, state, prev_state, week):
     delayed = [a for a in atts if a.probe]
     if delayed:
         out.append(f"- Удержание (отложенные проверки): {round(100 * sum(1 for a in delayed if a.success) / len(delayed))}% (n={len(delayed)})")
-    tr = [a for a in atts if a.gate == "transfer" and a.q >= rules.Q_MIN]
-    if tr:
-        out.append(f"- Перенос: {round(100 * sum(1 for a in tr if a.success) / len(tr))}% (n={len(tr)})")
+    for gate, name in (("application", "Применение"), ("transfer", "Перенос")):
+        gs = [a for a in atts if a.gate == gate and a.q >= rules.Q_MIN]
+        if gs:
+            out.append(f"- {name}: {round(100 * sum(1 for a in gs if a.success) / len(gs))}% (n={len(gs)})")
     hints = [a for a in atts if a.support in ("S0", "S1", "S2")]
     if atts:
         out.append(f"- С поддержкой S0–S2: {round(100 * len(hints) / len(atts))}% попыток")

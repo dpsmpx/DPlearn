@@ -107,11 +107,15 @@ def render(sc, defs, results, focus=None):
         out.append("")
         out.append("| Компетенция | Статус | Уровень (подтв.) | Почему |")
         out.append("|---|---|---|---|")
+        shown = 0
         for cid in comps:
             c = state.comps[cid]
             if not c.attempts and c.status == "unknown" and cid != focus:
                 continue
+            shown += 1
             out.append(f"| `{cid}` | {c.status} | {report.LVL(c.level)} ({report.LVL(c.verified_level)}) | {c.reason} |")
+        if not shown:
+            out.append("| все | unknown | — | доказательств нет |")
         out.append("")
         if r["notes"]:
             out += [f"> {n}" for n in r["notes"]] + [""]

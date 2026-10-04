@@ -34,6 +34,7 @@ class Attempt:
     closes: list
     session: object
     probe: bool = False  # отложенная проверка ранее показанных ворот
+    grader_eff: str = ""  # проверяющий после понижения за пропущенные подложенные ошибки
 
 
 @dataclass
@@ -198,6 +199,7 @@ def derive(defs, events, today):
     errors = {}
     sessions = []
     probes = []
+    probe_stats = {}  # (grader, model) -> [подложено, поймано]
     all_attempts = []
     ordered = sorted(enumerate(events), key=lambda p: (p[1]["date"], p[0]))
     for _, ev in ordered:
@@ -209,6 +211,9 @@ def derive(defs, events, today):
             sessions.append(dict(ev))
         elif t == "grader_probe":
             probes.append(dict(ev))
+            st = probe_stats.setdefault((ev["grader"], ev.get("grader_model", "")), [0, 0])
+            st[0] += 1
+            st[1] += 1 if ev["caught"] else 0
         elif t == "exposure":
             _bump(exposure, ev["item"], ev["kind"])
             _bump(exposure, template_of(ev["item"]), ev["kind"])
@@ -227,7 +232,7 @@ def derive(defs, events, today):
             c = comps.get(ev["competency"])
             if not c:
                 continue
-            a = _make_attempt(ev, date, c, exposure)
+            a = _make_attempt(ev, date, c, exposure, probe_stats)
             c.attempts.append(a)
             all_attempts.append(a)
             _retention_step(c, a)
@@ -257,7 +262,21 @@ def derive(defs, events, today):
     return State(today, comps, errors, sessions, probes, calib, exposure, all_attempts)
 
 
-def _make_attempt(ev, date, c, exposure):
+def effective_grader(grader, model, probe_stats):
+    """ИИ-проверяющий, который пропускает подложенные ошибки чаще порога,
+    считается проверяющим того же контекста (D-16), пока снова не ловит."""
+    if grader not in ("ai_fresh", "ai_other"):
+        return grader
+    st = probe_stats.get((grader, model or ""))
+    if st is None:  # для этой модели проверок не было — по всем моделям этого вида
+        rows = [v for (g, _), v in probe_stats.items() if g == grader]
+        st = [sum(r[0] for r in rows), sum(r[1] for r in rows)] if rows else None
+    if st and st[0] and (st[0] - st[1]) / st[0] > rules.GRADER_FALSE_PASS_MAX:
+        return "ai_same"
+    return grader
+
+
+def _make_attempt(ev, date, c, exposure, probe_stats):
     item = ev["item"]
     tpl = template_of(item)
     gate = ev["gate"]
@@ -265,7 +284,8 @@ def _make_attempt(ev, date, c, exposure):
     fresh = exposure.get(key, "new")
     perf = ev["performance"]
     delay = (date - c.last_touch).days if c.last_touch else None
-    q = quality(ev["grader"], fresh, ev["support"])
+    grader_eff = effective_grader(ev["grader"], ev.get("grader_model"), probe_stats)
+    q = quality(grader_eff, fresh, ev["support"])
     probe = (q >= rules.Q_MIN and delay is not None and delay >= rules.DELAYED_MIN_DAYS
              and gate in rules.RETENTION_PROBE_GATES and gate in c.shown)
     return Attempt(
@@ -275,7 +295,7 @@ def _make_attempt(ev, date, c, exposure):
         success=perf >= rules.PASS_PERF, confidence=ev.get("confidence"),
         time_s=ev.get("time_s"), hints=ev.get("hints", 0), fresh=fresh,
         q=q, delay=delay, closes=list(ev.get("closes", [])),
-        session=ev.get("session"), probe=probe,
+        session=ev.get("session"), probe=probe, grader_eff=grader_eff,
     )
 
 

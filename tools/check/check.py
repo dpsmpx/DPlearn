@@ -109,6 +109,32 @@ def check_format(r):
                 r.add(f"{rel}:{n}: маркер конфликта слияния")
 
 
+PIPE = re.compile(r"(?<!\\)\|")
+TABLE_RULE = re.compile(r"^\|[-| :]+\|$")
+
+
+def check_tables(r):
+    """Строка таблицы Markdown с другим числом колонок, чем заголовок, —
+    обычно «|» внутри ячейки (в том числе в `коде`): его нужно экранировать."""
+    for rel in FILES:
+        if not rel.endswith(".md"):
+            continue
+        raw, _ = read_text(rel)
+        head = None
+        for n, line in enumerate(strip_code_blocks(raw.decode("utf-8")), 1):
+            if not line.startswith("|"):
+                head = None
+                continue
+            if TABLE_RULE.match(line):
+                continue
+            cols = len(PIPE.findall(line)) - 1
+            r.scanned += 1
+            if head is None:
+                head = cols
+            elif cols != head:
+                r.add(f"{rel}:{n}: в строке таблицы {cols} колонок, в заголовке {head}")
+
+
 def check_secrets(r):
     for rel in FILES:
         r.scanned += 1
@@ -337,6 +363,28 @@ def check_append_only(r):
         r.scanned = -1  # журнала ещё нет — разрешённая пустота (allow_empty)
 
 
+def check_schema_docs(r):
+    """Каждое поле схем описано в docs/DATA_MODEL.md: документ не отстаёт от кода."""
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    from dplearn.store import EVENT_COMMON, EVENT_SCHEMAS, SCHEMAS
+    path = os.path.join(ROOT, "docs", "DATA_MODEL.md")
+    if not os.path.exists(path):
+        r.add("нет docs/DATA_MODEL.md")
+        return
+    ticks = set(TICK.findall(open(path, encoding="utf-8").read()))
+    for group, schemas in (("определения", SCHEMAS), ("события", EVENT_SCHEMAS),
+                           ("события", {"общие поля": EVENT_COMMON})):
+        for name, schema in schemas.items():
+            for key in schema:
+                r.scanned += 1
+                if key not in ticks:
+                    r.add(f"docs/DATA_MODEL.md: поле `{key}` ({group}, {name}) не описано")
+    for t in EVENT_SCHEMAS:
+        r.scanned += 1
+        if t not in ticks:
+            r.add(f"docs/DATA_MODEL.md: тип события `{t}` не описан")
+
+
 def check_tests(r):
     p = subprocess.run([sys.executable, "-X", "utf8", "-m", "unittest", "discover", "-s", "tests"],
                        capture_output=True, text=True, cwd=ROOT)
@@ -348,9 +396,11 @@ def check_tests(r):
             r.add(ln.strip())
 
 
-STATIC = [("repo.layout", check_layout), ("format.text", check_format), ("security.secrets", check_secrets),
+STATIC = [("repo.layout", check_layout), ("format.text", check_format), ("format.tables", check_tables),
+          ("security.secrets", check_secrets),
           ("docs.links", check_links), ("process.decisions", check_decisions), ("process.todo", check_todo),
-          ("docs.trace", check_trace), ("prompts.contract", check_prompts), ("data.validate", check_data),
+          ("docs.trace", check_trace), ("docs.schema", check_schema_docs), ("prompts.contract", check_prompts),
+          ("data.validate", check_data),
           ("data.append_only", check_append_only)]
 FULL = STATIC + [("engine.tests", check_tests)]
 

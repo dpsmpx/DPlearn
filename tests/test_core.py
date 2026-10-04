@@ -67,6 +67,18 @@ class Quality(unittest.TestCase):
         self.assertFalse(g.verified)
         self.assertEqual(st.comps["a"].verified_level, 0)
 
+    def test_grader_missing_seeded_errors_is_downgraded(self):
+        d = defs(a={})
+        probe = {"type": "grader_probe", "grader": "ai_fresh", "grader_model": "m1",
+                 "seeded": "x", "caught": False, "date": day(0)}
+        st = run(d, [probe, att("a", "i1", "knowledge", 0, grader="ai_fresh", grader_model="m1")], 0)
+        a = st.comps["a"].attempts[0]
+        self.assertEqual(a.grader_eff, "ai_same")
+        self.assertFalse(st.comps["a"].gates["knowledge"].verified)
+        caught = dict(probe, caught=True, grader_model="m2")
+        st = run(d, [caught, att("a", "i1", "knowledge", 0, grader="ai_fresh", grader_model="m2")], 0)
+        self.assertTrue(st.comps["a"].gates["knowledge"].verified)
+
     def test_seen_item_is_contaminated(self):
         d = defs(a={})
         evs = [{"type": "exposure", "item": "i1", "kind": "seen", "date": day(0)},
