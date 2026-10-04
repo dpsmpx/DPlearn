@@ -33,7 +33,8 @@ def explain(state, cid):
     out = [f"{cid} — {s['title']}",
            f"  статус: {c.status} ({STATUS_RU[c.status]}) — {c.reason}",
            f"  уровень: {LVL(c.level)}, подтверждённый независимо: {LVL(c.verified_level)}, требуется: L{s['required_level']}"
-           + (" · критичная" if s.get("critical") else ""),
+           + (" · критичная" if s.get("critical") else "")
+           + (f" · норма времени {s['target_time_min']} мин" if s.get("target_time_min") else ""),
            "  ворота DoD:"]
     k = rules.K_SUCCESS["critical" if s.get("critical") else "normal"]
     for g in c.required:
@@ -65,6 +66,7 @@ def explain(state, cid):
                    f"{'—' if a.delay is None else str(a.delay) + 'д'} → q{a.q} · "
                    f"{'✓' if a.success else '✗'} {a.performance}"
                    + (f" · ув. {a.confidence}" if a.confidence is not None else "")
+                   + (f" · {round(a.time_s / 60, 1)} мин" if a.time_s else "")
                    + (" · не засчитана" if a.q < rules.Q_MIN else ""))
     return "\n".join(out)
 

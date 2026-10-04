@@ -252,6 +252,8 @@ def _intervention_mode(cls):
 
 def _support_for(comp, gate):
     """Поддержка снижается по мере доказательств (§27): чем больше успехов, тем меньше помощи."""
+    if gate == "independent":
+        return "S4"
     ok = sum(1 for a in comp.attempts if a.success and a.q >= rules.Q_MIN)
     if ok == 0:
         return "S1"
