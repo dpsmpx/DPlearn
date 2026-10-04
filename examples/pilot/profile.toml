@@ -1,0 +1,8 @@
+# Пилотный профиль — образец для симуляции (tests/scenarios/bayes.toml).
+# Свой профиль — learner/profile.toml.
+
+[profile]
+name = "pilot"
+weekly_minutes = 300
+session_minutes = 45
+constraints = ["будни — не больше 45 минут", "выходные — проектная работа"]

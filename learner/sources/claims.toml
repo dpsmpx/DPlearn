@@ -1,0 +1,13 @@
+# Реестр проверки фактов по изучаемому материалу (§38 постановки;
+# docs/AI_ROLES.md, Researcher). Утверждение, критичное для обучения, —
+# строка здесь: источник, статус, уверенность. Статусы — unverified,
+# single_source, verified, disputed, refuted.
+#
+# [[claim]]
+# id = "C-001"
+# text = "утверждение"
+# source = "ссылка или выходные данные"
+# status = "unverified"
+# confidence = 50
+# critical = true
+# checked = "ГГГГ-ММ-ДД"
