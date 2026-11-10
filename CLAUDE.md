@@ -89,3 +89,7 @@
 - `tools/` — ядро и проверки; `tests/` — тесты и сценарии; `prompts/` —
   роли ИИ; `examples/` — полигон; `learner/` — данные автора.
 - Язык: тексты — по-русски, id и ключи — латиницей (D-15).
+
+## Роль относительно DPmetaApp
+
+Решение автора от 10–11 ноября 2026 — [docs/direction/DP_META_APP.md](docs/direction/DP_META_APP.md).
