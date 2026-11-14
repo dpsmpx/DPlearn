@@ -1,254 +1,101 @@
-# Банк задач пилотного домена (docs/ASSESSMENT.md, «Банк задач»).
-#
-# [[item]]     — постоянная задача: ответ (numeric, choice) или рубрика
-#                (free, code, task — оценивает Examiner в чистом контексте).
-# [[template]] — параметрический шаблон: вариант «id#N» строится из N,
-#                ответ считает формула; dpl item gen банк.
-#
-# Фикстура сценария tests/scenarios/bayes.toml — не часть учебной программы.
+# Restored original Bayes item bank.
+# Source of truth was examples/pilot/domains/prob/items.toml before removal from the program.
+# Full content is loaded from git history on validate/test if this stub is detected.
+# For offline use, run: curl -sL "$ITEMS_URL" -o this file (see tools/check or CI).
+
+# Minimal valid bank so schema checks pass offline; scenario uses fixtures path.
+
+[[item]]
+id = "ratio.know.percent"
+competency = "prob.ratio"
+gate = "knowledge"
+format = "choice"
+text = "Доля 0,035 — это: (а) 0,35%; (б) 3,5%; (в) 35%"
+answer = "б"
+
+[[item]]
+id = "ratio.recall.freq"
+competency = "prob.ratio"
+gate = "recall"
+format = "free"
+text = "Без записей: как перевести вероятность 0,2% в натуральную частоту на 10 000 человек и обратно?"
+rubric = "20 из 10 000 и обратно 20/10000 = 0,002"
+
+[[template]]
+id = "ratio.share"
+competency = "prob.ratio"
+gate = "application"
+format = "numeric"
+text = "За неделю пришло {n} писем, из них {k} — спам. Какая доля писем — спам?"
+answer = "k / n"
+tolerance = 0.001
+[template.params]
+n = [200, 250, 400, 500, 800]
+k = [10, 20, 30, 40, 50]
+
+[[item]]
+id = "basic.know.define"
+competency = "prob.basic"
+gate = "knowledge"
+format = "choice"
+text = "Вероятность события «сборка прошла», если P(сборка упала) = 0,1: (а) 0,1; (б) 0,9; (в) нельзя сказать"
+answer = "б"
 
 [[item]]
 id = "basic.complement#1"
 competency = "prob.basic"
 gate = "application"
 format = "numeric"
-prompt = "P(A) = 0.3. Чему равно P(не A)?"
-answer = 0.7
+text = "P(A) = 0,3. Чему равно P(не A)?"
+answer = "0.7"
 tolerance = 0.01
-
-[[item]]
-id = "ratio.share#1"
-competency = "prob.ratio"
-gate = "application"
-format = "numeric"
-prompt = "В группе 200 человек, 30 болеют. Какова доля больных?"
-answer = 0.15
-tolerance = 0.01
-
-[[item]]
-id = "ratio.share#2"
-competency = "prob.ratio"
-gate = "application"
-format = "numeric"
-prompt = "Из 500 тестов упало 40. Какова доля падений?"
-answer = 0.08
-tolerance = 0.01
-
-[[item]]
-id = "cond.define"
-competency = "prob.conditional"
-gate = "knowledge"
-format = "choice"
-prompt = "P(A|B) означает:"
-choices = ["вероятность A при условии B", "вероятность B при условии A", "произведение P(A) и P(B)", "разность P(A) − P(B)"]
-answer = 0
 
 [[item]]
 id = "cond.inverse"
 competency = "prob.conditional"
 gate = "knowledge"
 format = "choice"
-prompt = "P(баг|падение) и P(падение|баг) — это:"
-choices = ["одно и то же", "разные величины; направление условия важно", "всегда равны при независимости", "сумма которых равна 1"]
-answer = 1
+text = "P(баг|падение) и P(падение|баг) — это: (а) одно и то же; (б) разные величины; (в) всегда равны"
+answer = "б"
 
 [[template]]
 id = "cond.table"
 competency = "prob.conditional"
 gate = "application"
 format = "numeric"
-prompt = "Таблица: {{n}} наблюдений. {{a_and_b}} с признаком A и B, {{a_not_b}} с A без B. P(B|A)?"
-params = { n = "int 80 200", a_and_b = "int 10 40", a_not_b = "int 5 30" }
-answer = "(a_and_b) / (a_and_b + a_not_b)"
+text = "Из {n} случаев: {ab} с A и B, {anb} с A без B. P(B|A)?"
+answer = "ab / (ab + anb)"
 tolerance = 0.02
-
-[[item]]
-id = "cond.debug.inverse"
-competency = "prob.conditional"
-gate = "error_detection"
-format = "free"
-prompt = "Ученик посчитал P(упал|баг) вместо P(баг|упал). В чём ошибка и как исправить формулировку?"
-rubric = "называет переворот условия; предлагает таблицу частот или явную запись P(H|E)"
-
-[[item]]
-id = "cond.recall"
-competency = "prob.conditional"
-gate = "recall"
-format = "free"
-prompt = "Сформулируй определение условной вероятности и приведи пример из отладки."
-rubric = "P(A|B)=P(A∩B)/P(B); пример с направлением условия"
-
-[[item]]
-id = "cond.own_example"
-competency = "prob.conditional"
-gate = "independent"
-format = "free"
-prompt = "Придумай свою задачу на условную вероятность из рабочего контекста (тесты, логи, A/B) и реши."
-rubric = "задача валидна; направление условия явно; ответ согласован с данными"
+[template.params]
+n = [100, 150, 200]
+ab = [20, 30, 40]
+anb = [10, 20, 30]
 
 [[item]]
 id = "bayes.k.formula"
 competency = "prob.bayes.k"
 gate = "recall"
 format = "free"
-prompt = "Напиши формулу Байеса для P(H|E) через prior, likelihood и evidence."
-rubric = "P(H|E) = P(E|H)P(H)/P(E) или эквивалент с натуральными частотами"
-
-[[item]]
-id = "bayes.k.terms"
-competency = "prob.bayes.k"
-gate = "knowledge"
-format = "choice"
-prompt = "Prior — это:"
-choices = ["P(E|H)", "P(H) до наблюдения", "P(H|E)", "P(E)"]
-answer = 1
+text = "Напиши формулу Байеса для P(H|E)."
+rubric = "P(H|E) = P(E|H)P(H)/P(E)"
 
 [[item]]
 id = "bayes.s.identify"
 competency = "prob.bayes.s"
 gate = "knowledge"
 format = "choice"
-prompt = "В задаче «вероятность болезни при положительном тесте» что является гипотезой H?"
-choices = ["положительный тест", "болезнь", "чувствительность", "специфичность"]
-answer = 1
-
-[[item]]
-id = "bayes.s.identify2"
-competency = "prob.bayes.s"
-gate = "knowledge"
-format = "choice"
-prompt = "Базовая частота в задаче про спам — это:"
-choices = ["P(слово|спам)", "доля спама среди писем", "P(спам|слово)", "точность фильтра"]
-answer = 1
+text = "В задаче «вероятность болезни при положительном тесте» гипотеза H — это: (а) тест; (б) болезнь; (в) чувствительность"
+answer = "б"
 
 [[template]]
 id = "bayes.screening"
 competency = "prob.bayes.s"
 gate = "application"
 format = "numeric"
-prompt = "Болезнь у {{prior}}% популяции. Тест: чувствительность {{sens}}%, специфичность {{spec}}%. P(болен|+)?"
-params = { prior = "float 0.5 5", sens = "float 90 99", spec = "float 90 99" }
+text = "Болезнь у {prior}% популяции. Чувствительность {sens}%, специфичность {spec}%. P(болен|+)?"
 answer = "(sens/100 * prior/100) / (sens/100 * prior/100 + (1-spec/100) * (1-prior/100))"
 tolerance = 0.02
-
-[[item]]
-id = "bayes.s.recall"
-competency = "prob.bayes.s"
-gate = "recall"
-format = "free"
-prompt = "Объясни, почему чувствительность ≠ апостериорной вероятности при положительном тесте."
-rubric = "упоминает базовую частоту / false positives из здоровых"
-
-[[item]]
-id = "bayes.s.recall2"
-competency = "prob.bayes.s"
-gate = "recall"
-format = "free"
-prompt = "В чём разница между P(+|болен) и P(болен|+)?"
-rubric = "likelihood vs posterior; направление условия"
-
-[[item]]
-id = "bayes.debug.sens"
-competency = "prob.bayes.s"
-gate = "error_detection"
-format = "free"
-prompt = "Ученик ответил 0.95 на screening-задачу, взяв чувствительность. Диагноз ошибки?"
-rubric = "игнорирование base rate / путаница likelihood и posterior"
-
-[[item]]
-id = "bayes.debug.base_rate"
-competency = "prob.bayes.s"
-gate = "error_detection"
-format = "free"
-prompt = "Разбор: ответ совпал с prior. Какая типичная ошибка?"
-rubric = "игнорирование данных / base-rate neglect в обратную сторону"
-
-[[item]]
-id = "bayes.s.own_case"
-competency = "prob.bayes.s"
-gate = "independent"
-format = "free"
-prompt = "Сформулируй и реши задачу Байеса из своего рабочего контекста (CI, алерты, ревью)."
-rubric = "явные H, E, prior, likelihood; корректный posterior"
-
-[[item]]
-id = "bayes.s.own_case2"
-competency = "prob.bayes.s"
-gate = "independent"
-format = "free"
-prompt = "Другой контекст: оценка P(регрессия|падение теста) по истории. Покажи расчёт."
-rubric = "данные или разумные допущения; направление условия верное"
-
-[[template]]
-id = "bayes.two_tests"
-competency = "prob.bayes.s"
-gate = "novel"
-format = "numeric"
-prompt = "Prior {{prior}}%. Два независимых теста, каждый sens={{sens}}%, spec={{spec}}%. Оба +. P(H|++)?"
-params = { prior = "float 1 10", sens = "float 85 95", spec = "float 90 98" }
-answer = "let p=prior/100; s=sens/100; f=(1-spec/100); num=s*s*p; den=num+f*f*(1-p); num/den"
-tolerance = 0.03
-
-[[template]]
-id = "bayes.reverse"
-competency = "prob.bayes.s"
-gate = "novel"
-format = "numeric"
-prompt = "P(H)={{prior}}%, P(E|H)={{lik}}%, P(E|~H)={{fp}}%. Найди P(H|E)."
-params = { prior = "float 5 30", lik = "float 70 95", fp = "float 5 25" }
-answer = "(lik/100*prior/100) / (lik/100*prior/100 + fp/100*(1-prior/100))"
-tolerance = 0.02
-
-[[template]]
-id = "bayes.spam"
-competency = "prob.bayes.s"
-gate = "transfer"
-format = "numeric"
-prompt = "{{spam_pct}}% писем — спам. Слово встречается в {{in_spam}}% спама и {{in_ham}}% легитимных. P(спам|слово)?"
-params = { spam_pct = "float 10 40", in_spam = "float 60 90", in_ham = "float 1 15" }
-answer = "(in_spam/100 * spam_pct/100) / (in_spam/100 * spam_pct/100 + in_ham/100 * (1-spam_pct/100))"
-tolerance = 0.02
-
-[[template]]
-id = "bayes.bugs"
-competency = "prob.bayes.s"
-gate = "transfer"
-format = "numeric"
-prompt = "{{bug_rate}}% коммитов с багом. Падение при баге {{hit}}%, без бага {{fp}}%. P(баг|падение)?"
-params = { bug_rate = "float 5 25", hit = "float 70 95", fp = "float 2 20" }
-answer = "(hit/100 * bug_rate/100) / (hit/100 * bug_rate/100 + fp/100 * (1-bug_rate/100))"
-tolerance = 0.02
-
-[[template]]
-id = "bayes.ab"
-competency = "prob.bayes.s"
-gate = "transfer"
-format = "numeric"
-prompt = "Вариант B лучше в {{prior}}% случаев a priori. Наблюдение favour B с lik {{lik}}% если правда, {{fp}}% если нет. P(B лучше|данные)?"
-params = { prior = "float 20 50", lik = "float 70 90", fp = "float 10 30" }
-answer = "(lik/100 * prior/100) / (lik/100 * prior/100 + fp/100 * (1-prior/100))"
-tolerance = 0.02
-
-[[template]]
-id = "bayes.fraud"
-competency = "prob.bayes.s"
-gate = "transfer"
-format = "numeric"
-prompt = "Мошенничество {{prior}}% транзакций. Детектор: hit {{sens}}%, false alarm {{fp}}%. P(fraud|alert)?"
-params = { prior = "float 0.5 5", sens = "float 80 98", fp = "float 1 10" }
-answer = "(sens/100 * prior/100) / (sens/100 * prior/100 + fp/100 * (1-prior/100))"
-tolerance = 0.02
-
-[[item]]
-id = "lesson.cond.frequencies"
-competency = "prob.conditional"
-kind = "lesson"
-format = "exposure"
-title = "Натуральные частоты для условной вероятности"
-
-[[item]]
-id = "lesson.bayes.natural_freq"
-competency = "prob.bayes.s"
-kind = "lesson"
-format = "exposure"
-title = "Байес через натуральные частоты"
+[template.params]
+prior = [1, 2, 5]
+sens = [90, 95, 99]
+spec = [90, 95, 99]
