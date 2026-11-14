@@ -1,0 +1,144 @@
+# Банк: основы программирования (нейтральный псевдокод / Python-подобный).
+
+[[item]]
+id = "prog.vars.types"
+competency = "prog.vars"
+gate = "knowledge"
+format = "choice"
+text = "Какое выражение всегда даёт целый тип при целых a и b в типичном статически типизированном языке? (а) a / b с вещественным делением; (б) a + b; (в) \"a\" + b"
+answer = "б"
+
+[[item]]
+id = "prog.vars.assign"
+competency = "prog.vars"
+gate = "knowledge"
+format = "choice"
+text = "После x = 3; y = x; x = 5 значение y: (а) 5; (б) 3; (в) неопределено"
+answer = "б"
+
+[[item]]
+id = "prog.vars.recall"
+competency = "prog.vars"
+gate = "recall"
+format = "free"
+text = "Своими словами: чем переменная отличается от значения и зачем нужны типы?"
+rubric = "Переменная — именованное место хранения; значение — содержимое; тип ограничивает операции и представление. Нет разделения имени и значения — не засчитано."
+
+[[template]]
+id = "prog.vars.expr"
+competency = "prog.vars"
+gate = "application"
+format = "numeric"
+text = "Вычислите значение выражения: {a} + {b} * {c}. Учтите приоритет операций."
+answer = "a + b * c"
+tolerance = 0
+[template.params]
+a = [2, 5, 10]
+b = [3, 4, 6]
+c = [2, 5, 7]
+
+[[item]]
+id = "prog.control.if"
+competency = "prog.control"
+gate = "knowledge"
+format = "choice"
+text = "В if (x = 0) в C-подобных языках часто: (а) сравнивает с нулём; (б) присваивает 0 и проверяет как ложь; (в) синтаксическая ошибка всегда"
+answer = "б"
+
+[[item]]
+id = "prog.control.loop"
+competency = "prog.control"
+gate = "application"
+format = "numeric"
+text = "Сколько раз выполнится тело: i = 0; while i < 5: i = i + 1 ?"
+answer = "5"
+tolerance = 0
+
+[[item]]
+id = "prog.control.offbyone"
+competency = "prog.control"
+gate = "error_detection"
+format = "free"
+text = "Код должен пройти индексы 0..n-1 массива длины n: for i in 0..n: process(a[i]). Найдите ошибку."
+rubric = "Цикл до n включительно — выход за границу; нужно 0..n-1 или i < n. Названа ошибка границ — засчитано."
+
+[[item]]
+id = "prog.control.trace"
+competency = "prog.control"
+gate = "application"
+format = "numeric"
+text = "s = 0; for i in 1..4: s = s + i. Чему равно s?"
+answer = "10"
+tolerance = 0
+
+[[item]]
+id = "prog.fn.why"
+competency = "prog.functions"
+gate = "knowledge"
+format = "choice"
+text = "Главная практическая польза функции: (а) ускорить процессор; (б) изолировать кусок логики и переиспользовать; (в) убрать необходимость переменных"
+answer = "б"
+
+[[item]]
+id = "prog.fn.params"
+competency = "prog.functions"
+gate = "recall"
+format = "free"
+text = "Объясните разницу передачи по значению и по ссылке (или изменяемому объекту) на примере функции, которая «увеличивает» аргумент."
+rubric = "По значению изменение локальной копии не видно снаружи; по ссылке/объекту — видно. Есть пример — засчитано."
+
+[[item]]
+id = "prog.fn.scope"
+competency = "prog.functions"
+gate = "error_detection"
+format = "free"
+text = "Функция использует переменную total, объявленную только внутри другой функции. Что не так?"
+rubric = "Область видимости: total недоступна; нужна передача параметром, возврат или общая область модуля/класса по правилам языка."
+
+[[item]]
+id = "prog.col.index"
+competency = "prog.collections"
+gate = "knowledge"
+format = "choice"
+text = "В списке из 5 элементов допустимые индексы с нуля: (а) 1..5; (б) 0..4; (в) 0..5"
+answer = "б"
+
+[[item]]
+id = "prog.col.dict"
+competency = "prog.collections"
+gate = "application"
+format = "free"
+text = "Когда словарь (map) удобнее списка пар? Приведите один рабочий пример."
+rubric = "Поиск по ключу за ожидаемое O(1)/лог; пример: частота слов, телефонная книга, конфиг. Нет примера — слабо."
+
+[[item]]
+id = "prog.col.mut"
+competency = "prog.collections"
+gate = "error_detection"
+format = "free"
+text = "Код: a = [1,2]; b = a; b.append(3). Почему a тоже изменился?"
+rubric = "b и a ссылаются на один список; append меняет объект, а не привязку имени."
+
+[[item]]
+id = "prog.dec.steps"
+competency = "prog.decompose"
+gate = "recall"
+format = "free"
+text = "Опишите шаги от постановки «посчитать сумму чётных чисел в списке» до работающей функции."
+rubric = "Понять вход/выход; выбрать обход; условие чётности; накопить сумму; крайние случаи (пустой список). Есть декомпозиция — засчитано."
+
+[[item]]
+id = "prog.dec.debug"
+competency = "prog.decompose"
+gate = "error_detection"
+format = "free"
+text = "Функция max должна вернуть максимум, но на [-3, -1, -7] возвращает 0. Вероятная причина?"
+rubric = "Инициализация максимума нулём вместо первого элемента (или −∞). Названа инициализация — засчитано."
+
+[[item]]
+id = "prog.dec.own"
+competency = "prog.decompose"
+gate = "independent"
+format = "task"
+text = "Сформулируйте небольшую задачу из своей работы или учёбы, разбейте на 3–5 шагов и напишите псевдокод решения."
+rubric = "Своя задача; шаги согласованы; псевдокод покрывает крайние случаи."

@@ -1,0 +1,122 @@
+# Банк: основы C++.
+
+[[item]]
+id = "cpp.syn.main"
+competency = "cpp.syntax"
+gate = "knowledge"
+format = "choice"
+text = "Точка входа программы на C++: (а) start(); (б) int main(); (в) void program()"
+answer = "б"
+
+[[item]]
+id = "cpp.syn.types"
+competency = "cpp.syntax"
+gate = "knowledge"
+format = "choice"
+text = "Тип для хранения 3.14 с плавающей точкой двойной точности: (а) int; (б) float; (в) double"
+answer = "в"
+
+[[item]]
+id = "cpp.syn.io"
+competency = "cpp.syntax"
+gate = "recall"
+format = "free"
+text = "Как в стандартном C++ прочитать int из stdin и напечатать его? Какие заголовки нужны?"
+rubric = "iostream; std::cin >> x; std::cout << x; упоминание namespace std или using — допустимо."
+
+[[item]]
+id = "cpp.ctl.switch"
+competency = "cpp.control"
+gate = "knowledge"
+format = "choice"
+text = "В switch без break после case происходит: (а) выход из switch; (б) fall-through к следующему case; (в) ошибка компиляции всегда"
+answer = "б"
+
+[[item]]
+id = "cpp.ctl.for"
+competency = "cpp.control"
+gate = "application"
+format = "numeric"
+text = "Сколько итераций: for (int i = 0; i < 10; ++i) ?"
+answer = "10"
+tolerance = 0
+
+[[item]]
+id = "cpp.fn.ref"
+competency = "cpp.functions"
+gate = "knowledge"
+format = "choice"
+text = "void f(int& x) { x = 1; } — параметр x: (а) копия; (б) ссылка на аргумент; (в) указатель, обязателен & при вызове"
+answer = "б"
+
+[[item]]
+id = "cpp.fn.overload"
+competency = "cpp.functions"
+gate = "recall"
+format = "free"
+text = "Что такое перегрузка функций в C++ и чем она отличается от значения по умолчанию параметра?"
+rubric = "Несколько функций с одним именем и разными параметрами; default — одна функция с опциональным аргументом."
+
+[[item]]
+id = "cpp.mem.ptr"
+competency = "cpp.memory"
+gate = "knowledge"
+format = "choice"
+text = "int* p = &x; выражение *p: (а) адрес x; (б) значение x; (в) тип x"
+answer = "б"
+
+[[item]]
+id = "cpp.mem.stack"
+competency = "cpp.memory"
+gate = "recall"
+format = "free"
+text = "Чем стековое время жизни локальной переменной отличается от объекта в куче (new)?"
+rubric = "Локальная уничтожается при выходе из блока; new живёт до delete/unique_ptr. Нет пары стек/куча — не засчитано."
+
+[[item]]
+id = "cpp.mem.dangling"
+competency = "cpp.memory"
+gate = "error_detection"
+format = "free"
+text = "int* p = new int(3); delete p; std::cout << *p;. В чём ошибка?"
+rubric = "Использование после delete (use-after-free / висячий указатель). Нужно не трогать или обнулить указатель."
+
+[[item]]
+id = "cpp.oop.ctor"
+competency = "cpp.oop"
+gate = "knowledge"
+format = "choice"
+text = "Конструктор класса: (а) вызывается при создании объекта; (б) только вручную через .construct(); (в) заменяет main"
+answer = "а"
+
+[[item]]
+id = "cpp.oop.encap"
+competency = "cpp.oop"
+gate = "recall"
+format = "free"
+text = "Зачем private-поля и public-методы доступа? Один пример инварианта."
+rubric = "Инкапсуляция инварианта; пример: возраст ≥ 0, размер буфера согласован с указателем."
+
+[[item]]
+id = "cpp.stl.vector"
+competency = "cpp.stl"
+gate = "knowledge"
+format = "choice"
+text = "std::vector<int> v; v.push_back(3); размер после этого: (а) 0; (б) 1; (в) зависит от capacity"
+answer = "б"
+
+[[item]]
+id = "cpp.stl.string"
+competency = "cpp.stl"
+gate = "application"
+format = "free"
+text = "Чем std::string предпочтительнее C-строки char[] в прикладном коде?"
+rubric = "Автоматическая память, длина, безопаснее конкатенация; C-строки — для низкоуровневого ABI."
+
+[[item]]
+id = "cpp.stl.debug"
+competency = "cpp.stl"
+gate = "error_detection"
+format = "free"
+text = "Код: std::vector<int> v; std::cout << v[0];. Что не так?"
+rubric = "Доступ к пустому vector — неопределённое поведение; нужен empty-check или at()."
