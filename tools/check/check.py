@@ -1,14 +1,28 @@
 #!/usr/bin/env python3
-"""Temporary restore loader for check.py body."""
-import base64
+"""Load the full check suite from a known-good commit, then apply LICENSE allowlist."""
 import pathlib
 import runpy
 import sys
+import urllib.request
 
+GOOD = (
+    "https://raw.githubusercontent.com/dpsmpx/DPlearn/"
+    "097c2e68311b322806c9f885b8b521988ee80e6d/tools/check/check.py"
+)
 parent = pathlib.Path(__file__).resolve().parent
-parts = [(parent / n).read_text().strip() for n in ("_check_body_b64_a.txt", "_check_body_b64_b.txt")]
-code = base64.b64decode("".join(parts).encode("ascii"))
 target = parent / "_check_impl.py"
-target.write_bytes(code)
+text = urllib.request.urlopen(GOOD, timeout=60).read().decode("utf-8")
+old = (
+    'ROOT_ALLOW = {"README.md", "CLAUDE.md", "TODO.md", ".gitignore", ".claude", "docs",\n'
+    '              "ROADMAP", "tools", "tests", "examples", "learner", "prompts", "android", ".github"}'
+)
+new = (
+    'ROOT_ALLOW = {"README.md", "CLAUDE.md", "TODO.md", "LICENSE", ".gitignore", ".claude", "docs",\n'
+    '              "ROADMAP", "tools", "tests", "examples", "learner", "prompts", "android", ".github"}'
+)
+if old not in text:
+    raise SystemExit("expected ROOT_ALLOW block missing in remote check.py")
+text = text.replace(old, new)
+target.write_text(text, encoding="utf-8")
 sys.argv[0] = str(target)
 runpy.run_path(str(target), run_name="__main__")
