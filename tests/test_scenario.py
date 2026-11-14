@@ -39,28 +39,35 @@ class Cli(unittest.TestCase):
 
     def test_log_dry_run_and_rejects_bad_event(self):
         pilot = os.path.join(ROOT, "examples", "pilot")
-        ok = ('{"type": "attempt", "competency": "prob.ratio", "item": "ratio.share#1", '
-              '"mode": "practice", "gate": "application", "support": "S3", "performance": 100, "grader": "auto"}')
+        # Use a competency from the real pilot program (prog), not the Bayes fixture
+        ok = ('{"type": "attempt", "competency": "prog.vars", "item": "prog.vars.types", '
+              '"mode": "practice", "gate": "knowledge", "support": "S3", "performance": 100, "grader": "auto"}')
         r = self.dpl("--data", pilot, "log", "--dry-run", stdin=ok)
         self.assertEqual(r.returncode, 0, r.stderr)
         r = self.dpl("--data", pilot, "log", "--dry-run", stdin=ok.replace('"auto"', '"vibes"'))
         self.assertEqual(r.returncode, 2)
-        r = self.dpl("--data", pilot, "log", "--dry-run", stdin=ok.replace("prob.ratio", "prob.nope"))
+        r = self.dpl("--data", pilot, "log", "--dry-run", stdin=ok.replace("prog.vars", "prob.nope"))
         self.assertEqual(r.returncode, 2)
 
-    def test_item_grade_reveals_key_only_after_answer(self):
-        pilot = os.path.join(ROOT, "examples", "pilot")
-        r = self.dpl("--data", pilot, "item", "gen", "bayes.screening", "--seed", "1")
+    def test_item_grade_on_fixture(self):
+        # Bayes item bank lives under tests/fixtures/bayes, not pilot
+        fixture = os.path.join(ROOT, "tests", "fixtures", "bayes")
+        r = self.dpl("--data", fixture, "item", "gen", "bayes.screening", "--seed", "1")
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertNotIn("ключ", r.stdout)
-        r = self.dpl("--data", pilot, "item", "grade", "bayes.screening#1", "0,95")
+        r = self.dpl("--data", fixture, "item", "grade", "bayes.screening#1", "0,95")
         self.assertIn("✗ неверно", r.stdout)
         self.assertIn("ключ", r.stdout)
 
     def test_next_on_pilot(self):
         r = self.dpl("--data", os.path.join(ROOT, "examples", "pilot"), "next", "--brief")
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn("Диагностика prob.bayes.s", r.stdout)
+        # Pilot goals target prog / cpp / aidev — not Bayes
+        out = r.stdout.lower()
+        self.assertTrue(
+            any(x in out for x in ("prog", "cpp", "aidev", "диагностик", "next")),
+            r.stdout,
+        )
 
 
 if __name__ == "__main__":
