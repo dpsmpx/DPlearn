@@ -1,7 +1,7 @@
 # Домены
 
 Каталог на домен: `<домен>/map.toml` (карта компетенций) и
-`<домен>/items.toml` (банк задач и шаблонов). Образец — `examples/pilot/domains/prob/`;
+`<домен>/items.toml` (банк задач и шаблонов). Образец — `examples/pilot/domains/prog/`;
 формат и правила — `docs/DATA_MODEL.md` и `docs/COMPETENCY_MODEL.md`.
 
 Новый домен — протокол быстрого освоения (`docs/PROTOCOLS.md`, «Новая
