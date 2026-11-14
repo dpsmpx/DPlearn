@@ -1,0 +1,68 @@
+# Основы C++: LearnCPP / Stroustrup PPP — синтаксис, память, простой ООП и STL.
+
+[domain]
+id = "cpp"
+title = "Основы C++"
+description = "Синтаксис, управление потоком, функции, указатели и ссылки, классы, vector и string"
+
+[[competency]]
+id = "cpp.syntax"
+title = "Синтаксис, типы и ввод-вывод"
+layer = "knowledge"
+ktype = "concept"
+importance = 4
+difficulty = 1
+required_level = 2
+
+[[competency]]
+id = "cpp.control"
+title = "Условия и циклы в C++"
+layer = "skill"
+ktype = "procedure"
+requires = ["cpp.syntax"]
+importance = 4
+difficulty = 2
+required_level = 3
+
+[[competency]]
+id = "cpp.functions"
+title = "Функции, перегрузка, передача по значению и ссылке"
+layer = "skill"
+ktype = "procedure"
+requires = ["cpp.control"]
+importance = 5
+difficulty = 2
+required_level = 3
+misconceptions = ["ссылка и указатель — одно и то же"]
+
+[[competency]]
+id = "cpp.memory"
+title = "Указатели, стек и куча на базовом уровне"
+layer = "knowledge"
+ktype = "model"
+requires = ["cpp.functions"]
+importance = 5
+difficulty = 3
+required_level = 3
+critical = true
+misconceptions = ["new без delete «само освободится»", "висячий указатель после delete"]
+
+[[competency]]
+id = "cpp.oop"
+title = "Классы: поля, методы, конструктор"
+layer = "skill"
+ktype = "skill"
+requires = ["cpp.functions"]
+importance = 4
+difficulty = 3
+required_level = 3
+
+[[competency]]
+id = "cpp.stl"
+title = "std::string и std::vector"
+layer = "skill"
+ktype = "skill"
+requires = ["cpp.oop", "cpp.memory"]
+importance = 5
+difficulty = 3
+required_level = 4

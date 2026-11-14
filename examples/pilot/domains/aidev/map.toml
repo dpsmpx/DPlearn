@@ -1,0 +1,61 @@
+# Эффективная разработка с ИИ: спецификация, контекст, проверка, риски
+# (практики GitHub/IBM/McKinsey 2025–2026: plan–build–verify, context discipline).
+
+[domain]
+id = "aidev"
+title = "Эффективная разработка с ИИ"
+description = "Постановка задачи, контекст репозитория, проверка вывода модели, безопасный рабочий цикл"
+
+[[competency]]
+id = "aidev.prompt"
+title = "Спецификация и промпт для кода"
+layer = "skill"
+ktype = "procedure"
+importance = 5
+difficulty = 2
+required_level = 3
+misconceptions = ["одна фраза «напиши функцию» достаточна"]
+
+[[competency]]
+id = "aidev.context"
+title = "Контекст: что дать модели и чего не давать"
+layer = "knowledge"
+ktype = "concept"
+requires = ["aidev.prompt"]
+importance = 5
+difficulty = 2
+required_level = 3
+misconceptions = ["больше контекста всегда лучше"]
+
+[[competency]]
+id = "aidev.verify"
+title = "Проверка вывода ИИ"
+description = "Тесты, ревью, поиск галлюцинаций API, отказ принять непроверенный патч"
+layer = "skill"
+ktype = "skill"
+requires = ["aidev.context"]
+importance = 5
+difficulty = 3
+critical = true
+required_level = 4
+misconceptions = ["если код компилируется — он верен"]
+
+[[competency]]
+id = "aidev.workflow"
+title = "Цикл plan → build → verify с ИИ"
+layer = "skill"
+ktype = "skill"
+requires = ["aidev.verify"]
+importance = 4
+difficulty = 3
+required_level = 3
+
+[[competency]]
+id = "aidev.risks"
+title = "Риски: утечки, лицензии, over-trust"
+layer = "knowledge"
+ktype = "concept"
+requires = ["aidev.verify"]
+importance = 4
+difficulty = 2
+required_level = 2

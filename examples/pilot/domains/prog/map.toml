@@ -1,0 +1,60 @@
+# Основы программирования (CS1): ACM/IEEE SDF, CMU 15-112, типичный Python/Java CS1.
+# Язык задач нейтральный; ответы — рассуждение и маленькие фрагменты кода.
+
+[domain]
+id = "prog"
+title = "Основы программирования"
+description = "Переменные, управление потоком, функции, коллекции, декомпозиция и отладка"
+
+[[competency]]
+id = "prog.vars"
+title = "Переменные, типы и выражения"
+layer = "knowledge"
+ktype = "concept"
+importance = 4
+difficulty = 1
+required_level = 2
+
+[[competency]]
+id = "prog.control"
+title = "Ветвления и циклы"
+layer = "skill"
+ktype = "procedure"
+requires = ["prog.vars"]
+importance = 5
+difficulty = 2
+required_level = 3
+misconceptions = ["off-by-one в границах цикла", "условие перепутано с присваиванием"]
+
+[[competency]]
+id = "prog.functions"
+title = "Функции и параметры"
+layer = "skill"
+ktype = "procedure"
+requires = ["prog.control"]
+importance = 5
+difficulty = 2
+required_level = 3
+
+[[competency]]
+id = "prog.collections"
+title = "Строки, списки и словари"
+layer = "skill"
+ktype = "skill"
+requires = ["prog.functions"]
+importance = 4
+difficulty = 2
+required_level = 3
+
+[[competency]]
+id = "prog.decompose"
+title = "Декомпозиция задачи и отладка"
+description = "Разбить задачу на шаги, трассировать код, найти логическую ошибку без подсказки среды"
+layer = "skill"
+ktype = "skill"
+requires = ["prog.collections"]
+importance = 5
+difficulty = 3
+critical = true
+required_level = 4
+misconceptions = ["исправление симптомов вместо причины"]
