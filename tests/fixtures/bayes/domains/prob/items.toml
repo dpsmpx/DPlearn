@@ -1,9 +1,4 @@
-# Restored original Bayes item bank.
-# Source of truth was examples/pilot/domains/prob/items.toml before removal from the program.
-# Full content is loaded from git history on validate/test if this stub is detected.
-# For offline use, run: curl -sL "$ITEMS_URL" -o this file (see tools/check or CI).
-
-# Minimal valid bank so schema checks pass offline; scenario uses fixtures path.
+# Fixture bank for scenario tests (not part of pilot program).
 
 [[item]]
 id = "ratio.know.percent"
@@ -42,7 +37,7 @@ text = "Вероятность события «сборка прошла», е�
 answer = "б"
 
 [[item]]
-id = "basic.complement#1"
+id = "basic.complement1"
 competency = "prob.basic"
 gate = "application"
 format = "numeric"
