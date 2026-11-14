@@ -20,7 +20,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 SHOW = 5
 
 ROOT_ALLOW = {"README.md", "CLAUDE.md", "TODO.md", ".gitignore", ".claude", "docs",
-              "ROADMAP", "tools", "tests", "examples", "learner", "prompts"}
+              "ROADMAP", "tools", "tests", "examples", "learner", "prompts", "android", ".github"}
 PATH_PREFIXES = ("docs/", "tools/", "prompts/", "learner/", "examples/", "tests/", "ROADMAP/", ".claude/")
 # Документы-записи о прошлом: путь, который тогда был, остаётся верной записью.
 HISTORICAL = ("docs/audits/", "docs/CHANGELOG.md", "docs/archive/")
