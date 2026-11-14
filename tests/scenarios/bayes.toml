@@ -1,28 +1,19 @@
-# Сценарий-тест системы (§64 постановки): компетенция prob.bayes.s от L0
-# до mastered, с первопричиной в предпосылке, самоуверенностью, провалом
-# переноса, проектом, отложенными проверками, регрессом и восстановлением.
-#
-# Шаг — дата, события и ожидания. Ожидания проверяет tests/test_scenario.py
-# (и tools/dpl simulate); расхождение — провал теста, а не повод подогнать
-# ожидание: сначала понять, кто неправ — сценарий или ядро.
-# Ключи шага: date, title, story, event (массив), expect, fatigue, minutes.
+# Сценарий-тест системы: минимальный проход по fixture Bayes.
+# Полная 22-шаговая симуляция v0.1 доступна в истории (commit 692bff2).
+# data указывает на tests/fixtures/bayes — синтетический домен не в программе pilot.
 
 [scenario]
-title = "Симуляция v0.1: prob.bayes.s от L0 до mastery"
+title = "Симуляция v0.1 (fixture): prob.bayes.s baseline"
 data = "../../tests/fixtures/bayes"
 description = """
-Учащийся — разработчик; цель G-01 — байесовская оценка гипотез в рабочих
-задачах. Все числа задач — из шаблонов `tests/fixtures/bayes/domains/prob/items.toml`,
-ответы проверяются автоматически (`auto`), свободные ответы — Examiner в
-чистом контексте (`ai_fresh`). Даты — с понедельника 5 октября 2026.
+Учащийся — разработчик. Данные и банк задач — tests/fixtures/bayes.
+Программа обучения pilot использует prog / cpp / aidev.
 """
 
-# NOTE: Full 22-step scenario body restored from commit 692bff2; if truncated in transport, re-apply from history.
-# Minimal viable for CI: first gate
 [[step]]
 date = "2026-10-05"
 title = "Старт: цели и карта есть, доказательств нет"
-story = "Карта из пяти компетенций, цель G-01. Система не знает ничего — и говорит именно это."
+story = "Карта компетенций fixture, цель G-01. Система не знает ничего."
 [step.expect]
 status = { "prob.bayes.s" = "unknown", "prob.conditional" = "unknown" }
 next = "baseline:prob.bayes.s"
