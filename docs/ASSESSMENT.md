@@ -65,7 +65,7 @@
 ## Банк задач и генерация (§23)
 
 Банк — `learner/domains/<домен>/items.toml` (образец —
-`examples/pilot/domains/prob/items.toml`):
+`examples/pilot/domains/prog/items.toml`):
 
 - **`[[item]]`** — постоянная задача: ворота, формат (`numeric`, `choice`,
   `free`, `code`, `task`), текст, ответ или рубрика.
