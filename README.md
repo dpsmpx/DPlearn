@@ -27,6 +27,16 @@ tools/check/run.sh full                       # проверки репозит�
 
 Нужен только Python ≥ 3.11.
 
+## Android-приложение
+
+В `android/` — нативное офлайн-приложение в стиле Frutiger Aero с
+исходным Python-ядром, пилотным банком задач, картой компетенций,
+практикой, журналом, ошибками, обзорами и редактором данных.
+Android 8.0+, ARM64/x86-64. Сборка и использование —
+[docs/ANDROID.md](docs/ANDROID.md). Workflow релизов обязательно
+использует `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`,
+`KEY_PASSWORD` и публикует подписанные APK/AAB в GitHub Releases.
+
 ## Карта документов
 
 | Что | Где |
