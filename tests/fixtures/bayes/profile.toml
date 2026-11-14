@@ -1,0 +1,7 @@
+# Фикстура сценария Bayes — не программа обучения.
+
+[profile]
+name = "bayes-fixture"
+weekly_minutes = 300
+session_minutes = 45
+constraints = ["будни — не больше 45 минут", "выходные — проектная работа"]
