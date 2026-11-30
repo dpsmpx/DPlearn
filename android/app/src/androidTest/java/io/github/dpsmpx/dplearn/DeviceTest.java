@@ -36,7 +36,13 @@ public class DeviceTest {
         engine
             .request("report", Engine.object("space", "pilot", "kind", "simulate"))
             .getString("text");
-    assertTrue(scenario.contains("mastered"));
+    // The packaged Bayes fixture is a one-step baseline with no mastery evidence.
+    assertTrue("Synthetic scenario missing its anchored competency",
+        scenario.contains("prob.bayes.s"));
+    assertTrue("Synthetic scenario did not meet its expectations",
+        scenario.contains("✓ все сбылись"));
+    assertFalse("Synthetic scenario reported a failed expectation",
+        scenario.contains("✗ "));
     JSONObject task =
         engine.request(
             "start",

@@ -77,6 +77,40 @@ jobs:
           arch: x86_64
           disable-animations: true
           script: cd android && ./gradlew --no-daemon connectedDebugAndroidTest
+      - name: Annotate failing Android instrumentation cases
+        if: failure()
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          import xml.etree.ElementTree as ET
+
+          root = Path('android/app/build/outputs/androidTest-results')
+          count = 0
+          for path in sorted(root.rglob('TEST-*.xml')) if root.exists() else []:
+              try:
+                  suite = ET.parse(path).getroot()
+              except ET.ParseError:
+                  continue
+              for case in suite.iter('testcase'):
+                  issue = case.find('failure')
+                  if issue is None:
+                      issue = case.find('error')
+                  if issue is None:
+                      continue
+                  count += 1
+                  full = case.get('classname', '?') + '#' + case.get('name', '?')
+                  stack = issue.text or ''
+                  location = re.search(r'([A-Za-z][A-Za-z0-9]*Test\\.java):(\\d+)', stack)
+                  args = 'title=Android instrumented test'
+                  if location:
+                      args += ',file=android/app/src/androidTest/java/io/github/dpsmpx/dplearn/' + location.group(1) + ',line=' + location.group(2)
+                  message = (full + ': ' + (issue.get('message') or stack.splitlines()[0] if stack else 'failure'))
+                  message = message.replace('%', '%25').replace('\\r', '%0D').replace('\\n', '%0A')[:350]
+                  print(f'::error {args}::{message}')
+          if not count:
+              print('::warning::Android instrumentation failed; inspect Gradle test output')
+          PY
       - uses: actions/upload-artifact@v4
         if: ${{ always() && github.event_name == 'workflow_dispatch' }}
         with:
