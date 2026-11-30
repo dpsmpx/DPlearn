@@ -29,7 +29,7 @@ public final class MainActivity extends Activity {
   private int minutes = 45, fatigue = 2;
   private JSONObject restoredDrafts;
   private final Map<String, View> fields = new HashMap<>();
-  private static final int EXPORT = 10, IMPORT = 11;
+  private static final int EXPORT = 10, IMPORT = 11, IMPORT_SOURCE = 12;
 
   private interface Result {
     void done(JSONObject value) throws Exception;
@@ -1425,6 +1425,7 @@ public final class MainActivity extends Activity {
     LinearLayout library = card();
     addText(library, "Знание об обучении", 19, true);
     button(library, "Протоколы, методика и роли ИИ", false, () -> go("library"));
+    button(library, "Материалы из DPKS · просмотр", false, () -> showDpksSources());
     button(library, "Проверить данные", false, () -> report("validate", false));
     button(library, "Сценарий ядра: путь к освоению", false, () -> report("simulate", false));
     button(
@@ -1457,6 +1458,12 @@ public final class MainActivity extends Activity {
           i.setType("*/*");
           startActivityForResult(i, IMPORT);
         });
+    button(storage, "Импортировать материал DPKS (JSON)", false, () -> {
+      Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+      i.addCategory(Intent.CATEGORY_OPENABLE);
+      i.setType("application/json");
+      startActivityForResult(i, IMPORT_SOURCE);
+    });
     button(storage, "Сменить пространство данных", false, () -> chooseSpace());
     button(storage, "Время и нагрузка", false, () -> sessionSettings());
     small(
@@ -1650,6 +1657,88 @@ public final class MainActivity extends Activity {
         });
   }
 
+  /** Imported source data remains separate from the DPLearn competency/event engine. */
+  private void showDpksSources() {
+    if (busy) return;
+    final String requestedSpace = space;
+    showLoading(true);
+    worker.execute(() -> {
+      try {
+        List<SourceBridge.Entry> entries = SourceBridge.list(engine.home, requestedSpace);
+        runOnUiThread(() -> {
+          if (isDestroyed()) return;
+          showLoading(false);
+          if (!requestedSpace.equals(space)) return;
+          if (entries.isEmpty()) {
+            toast("Материалов DPKS пока нет. Импортируйте JSON вручную.");
+            return;
+          }
+          String[] labels = new String[entries.size()];
+          for (int i = 0; i < labels.length; i++)
+            labels[i] = entries.get(i).title + " · " + entries.get(i).section;
+          new AlertDialog.Builder(this)
+              .setTitle("Импортированные источники DPKS")
+              .setItems(labels, (d, which) -> showDpksEntry(entries.get(which), requestedSpace))
+              .setNegativeButton("Закрыть", null)
+              .show();
+        });
+      } catch (Exception e) {
+        runOnUiThread(() -> {
+          if (isDestroyed()) return;
+          showLoading(false);
+          error(e);
+        });
+      }
+    });
+  }
+
+  private void showDpksEntry(SourceBridge.Entry entry, String requestedSpace) {
+    if (busy || !requestedSpace.equals(space)) return;
+    new AlertDialog.Builder(this)
+        .setTitle(entry.title)
+        .setMessage("Импортированный фрагмент · НЕ проверен DPLearn по оригиналу.\n"
+            + "Раздел: " + entry.section + "\nSHA-256: " + entry.originalSha
+            + "\n\n" + entry.text
+            + "\n\nНикаких попыток, оценок и статуса «освоено» импорт не создаёт.")
+        .setNegativeButton("Закрыть", null)
+        .setPositiveButton("Проверить в DPKS", (d, which) -> {
+          Intent open = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(entry.anchor));
+          open.setPackage("com.dpsmpx.dpks");
+          try {
+            startActivity(open);
+          } catch (ActivityNotFoundException missing) {
+            toast("Установите DPKS и проверьте наличие оригинала книги.");
+          }
+        })
+        .setNeutralButton("Удалить", (d, which) ->
+            new AlertDialog.Builder(this)
+                .setTitle("Удалить импортированный фрагмент?")
+                .setMessage("Удалится только копия в DPLearn, оригинал DPKS не меняется.")
+                .setNegativeButton("Отмена", null)
+                .setPositiveButton("Удалить", (ignored, confirm) -> {
+                  if (busy || !requestedSpace.equals(space)) return;
+                  showLoading(true);
+                  worker.execute(() -> {
+                    try {
+                      SourceBridge.delete(engine.home, requestedSpace, entry.name);
+                      runOnUiThread(() -> {
+                        if (isDestroyed()) return;
+                        showLoading(false);
+                        toast("Импортированный материал удалён");
+                      });
+                    } catch (Exception e) {
+                      runOnUiThread(() -> {
+                        if (isDestroyed()) return;
+                        showLoading(false);
+                        error(e);
+                      });
+                    }
+                  });
+                })
+                .show())
+        .show();
+  }
+
   private void chooseSpace() {
     api(
         "init",
@@ -1783,6 +1872,26 @@ public final class MainActivity extends Activity {
                   }
                 });
           });
+    } else if (request == IMPORT_SOURCE) {
+      final String requestedSpace = space;
+      showLoading(true);
+      worker.execute(() -> {
+        try (InputStream in = getContentResolver().openInputStream(uri)) {
+          SourceBridge.importSelected(in, engine.home, requestedSpace);
+          runOnUiThread(() -> {
+            if (isDestroyed()) return;
+            showLoading(false);
+            toast("Источник DPKS импортирован без оценки знаний");
+            if (requestedSpace.equals(space)) showDpksSources();
+          });
+        } catch (Exception e) {
+          runOnUiThread(() -> {
+            if (isDestroyed()) return;
+            showLoading(false);
+            error(e);
+          });
+        }
+      });
     } else if (request == IMPORT) {
       showLoading(true);
       worker.execute(
