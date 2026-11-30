@@ -189,7 +189,11 @@ final class SourceBridge {
       throw new IOException("Недопустимое имя материала");
     File root = folder(home, space).getCanonicalFile();
     File file = new File(root, filename).getCanonicalFile();
-    if (!file.getParentFile().equals(root) || !file.isFile() || !file.delete())
+    if (!file.getParentFile().equals(root) || !file.isFile())
+      throw new IOException("Недопустимый файл источника");
+    // Never leave a stale association that a later re-import could inherit.
+    SourceCompetencyLink.clear(home, space, filename);
+    if (!file.delete())
       throw new IOException("Не удалось удалить материал");
   }
 }

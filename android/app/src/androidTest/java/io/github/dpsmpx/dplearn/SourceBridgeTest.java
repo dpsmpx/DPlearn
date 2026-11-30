@@ -7,7 +7,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import org.json.JSONObject;
 import org.junit.Test;
@@ -61,8 +64,26 @@ public class SourceBridgeTest {
       } catch (IOException expected) {
         assertTrue(expected.getMessage().contains("уже импортирован"));
       }
+      Set<String> competencies = new HashSet<>(Arrays.asList("prog.vars", "cpp.syntax"));
+      assertNull(SourceCompetencyLink.get(home, "personal", parsed.name));
+      SourceCompetencyLink.bind(home, "personal", parsed.name, "prog.vars", competencies);
+      assertEquals("prog.vars", SourceCompetencyLink.get(home, "personal", parsed.name));
+      assertNull(SourceCompetencyLink.get(home, "pilot", parsed.name));
+      invalid(() -> SourceCompetencyLink.bind(home, "personal", parsed.name,
+          "unknown.skill", competencies));
+      invalid(() -> SourceCompetencyLink.bind(home, "personal", "../source.json",
+          "cpp.syntax", competencies));
+      SourceCompetencyLink.bind(home, "personal", parsed.name, "cpp.syntax", competencies);
+      assertEquals("cpp.syntax", SourceCompetencyLink.get(home, "personal", parsed.name));
+      assertFalse(new File(home, "learner/log").exists());
+      SourceCompetencyLink.clear(home, "personal", parsed.name);
+      assertNull(SourceCompetencyLink.get(home, "personal", parsed.name));
+      SourceCompetencyLink.bind(home, "personal", parsed.name, "prog.vars", competencies);
       SourceBridge.delete(home, "personal", parsed.name);
       assertTrue(SourceBridge.list(home, "personal").isEmpty());
+      assertNull(SourceCompetencyLink.get(home, "personal", parsed.name));
+      invalid(() -> SourceCompetencyLink.bind(home, "personal", parsed.name,
+          "prog.vars", competencies));
     } finally {
       File inbox = new File(new File(home, "dpks-source-inbox"), "personal");
       File[] files = inbox.listFiles();
@@ -70,6 +91,12 @@ public class SourceBridgeTest {
       if (inbox.isDirectory()) assertTrue(inbox.delete());
       File parent = new File(home, "dpks-source-inbox");
       if (parent.isDirectory()) assertTrue(parent.delete());
+      File linkSpace = new File(new File(home, "dpks-source-links"), "personal");
+      File[] links = linkSpace.listFiles();
+      if (links != null) for (File file : links) assertTrue(file.delete());
+      if (linkSpace.isDirectory()) assertTrue(linkSpace.delete());
+      File linkParent = new File(home, "dpks-source-links");
+      if (linkParent.isDirectory()) assertTrue(linkParent.delete());
       if (home.isDirectory()) assertTrue(home.delete());
     }
   }
