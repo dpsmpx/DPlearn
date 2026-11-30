@@ -137,6 +137,9 @@ final class SourceBridge {
       parse(canonical);
       File root = folder(home, space);
       if (!root.isDirectory() && !root.mkdirs()) throw new IOException("Не удалось создать inbox");
+      File[] existing = root.listFiles();
+      if (existing == null || existing.length >= MAX_ITEMS)
+        throw new IOException("Лимит импортированных источников DPKS достигнут");
       File dest = new File(root, entry.name);
       if (dest.exists()) throw new IOException("Фрагмент уже импортирован; замена запрещена");
       File staged = File.createTempFile(".dpks-", ".tmp", root);

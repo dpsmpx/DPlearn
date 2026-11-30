@@ -35,13 +35,15 @@ jobs:
       - name: Build and lint
         working-directory: android
         run: ./gradlew --no-daemon assembleDebug lintDebug
+      # Avoid quota-heavy artifacts for routine PR and push checks. Request a build manually.
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
         with:
           name: DPlearn-debug
           path: android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: ${{ always() && github.event_name == 'workflow_dispatch' }}
         with:
           name: Android-check-reports
           path: android/app/build/reports/
@@ -76,7 +78,7 @@ jobs:
           disable-animations: true
           script: cd android && ./gradlew --no-daemon connectedDebugAndroidTest
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: ${{ always() && github.event_name == 'workflow_dispatch' }}
         with:
           name: Android-device-reports
           path: android/app/build/reports/androidTests/
