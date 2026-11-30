@@ -29,7 +29,7 @@ public final class MainActivity extends Activity {
   private int minutes = 45, fatigue = 2;
   private JSONObject restoredDrafts;
   private final Map<String, View> fields = new HashMap<>();
-  private static final int EXPORT = 10, IMPORT = 11;
+  private static final int EXPORT = 10, IMPORT = 11, IMPORT_SOURCE = 12;
 
   private interface Result {
     void done(JSONObject value) throws Exception;
@@ -1425,6 +1425,7 @@ public final class MainActivity extends Activity {
     LinearLayout library = card();
     addText(library, "Знание об обучении", 19, true);
     button(library, "Протоколы, методика и роли ИИ", false, () -> go("library"));
+    button(library, "Материалы из DPKS · просмотр", false, () -> showDpksSources());
     button(library, "Проверить данные", false, () -> report("validate", false));
     button(library, "Сценарий ядра: путь к освоению", false, () -> report("simulate", false));
     button(
@@ -1457,6 +1458,12 @@ public final class MainActivity extends Activity {
           i.setType("*/*");
           startActivityForResult(i, IMPORT);
         });
+    button(storage, "Импортировать материал DPKS (JSON)", false, () -> {
+      Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+      i.addCategory(Intent.CATEGORY_OPENABLE);
+      i.setType("application/json");
+      startActivityForResult(i, IMPORT_SOURCE);
+    });
     button(storage, "Сменить пространство данных", false, () -> chooseSpace());
     button(storage, "Время и нагрузка", false, () -> sessionSettings());
     small(
@@ -1650,6 +1657,222 @@ public final class MainActivity extends Activity {
         });
   }
 
+  /** Imported source data remains separate from the DPLearn competency/event engine. */
+  /** Imported material is view-only; competency links are explicit, private sidecars. */
+  private void showDpksSources() {
+    if (busy) return;
+    final String requestedSpace = space;
+    showLoading(true);
+    worker.execute(() -> {
+      try {
+        List<SourceBridge.Entry> entries = SourceBridge.list(engine.home, requestedSpace);
+        Map<String, String> links = new HashMap<>();
+        for (SourceBridge.Entry entry : entries) {
+          String competency = SourceCompetencyLink.get(engine.home, requestedSpace, entry.name);
+          if (competency != null) links.put(entry.name, competency);
+        }
+        runOnUiThread(() -> {
+          if (isDestroyed()) return;
+          showLoading(false);
+          if (!requestedSpace.equals(space)) return;
+          if (entries.isEmpty()) {
+            toast("Материалов DPKS пока нет. Импортируйте JSON вручную.");
+            return;
+          }
+          String[] labels = new String[entries.size()];
+          for (int i = 0; i < labels.length; i++) {
+            SourceBridge.Entry entry = entries.get(i);
+            String competency = links.get(entry.name);
+            labels[i] = entry.title + " · " + entry.section
+                + (competency == null ? "" : " → " + competency);
+          }
+          new AlertDialog.Builder(this)
+              .setTitle("Импортированные источники DPKS")
+              .setItems(labels, (d, which) -> {
+                SourceBridge.Entry entry = entries.get(which);
+                showDpksEntry(entry, requestedSpace, links.get(entry.name));
+              })
+              .setNegativeButton("Закрыть", null)
+              .show();
+        });
+      } catch (Exception e) {
+        runOnUiThread(() -> {
+          if (isDestroyed()) return;
+          showLoading(false);
+          error(e);
+        });
+      }
+    });
+  }
+
+  private void showDpksEntry(SourceBridge.Entry entry, String requestedSpace,
+                             String linkedCompetency) {
+    if (busy || !requestedSpace.equals(space)) return;
+    new AlertDialog.Builder(this)
+        .setTitle(entry.title)
+        .setMessage("Импортированный фрагмент · оригинал ещё не проверен в DPLearn.\n"
+            + "Раздел: " + entry.section + "\nSHA-256: " + entry.originalSha
+            + "\nКомпетенция: "
+            + (linkedCompetency == null ? "не привязана" : linkedCompetency)
+            + "\n\n" + entry.text
+            + "\n\nПривязка — только ссылка для учёбы, не попытка и не оценка знаний.")
+        .setNegativeButton("Закрыть", null)
+        .setNeutralButton("Проверить в DPKS", (d, which) -> {
+          Intent open = new Intent(Intent.ACTION_VIEW, android.net.Uri.parse(entry.anchor));
+          open.setPackage("com.dpsmpx.dpks");
+          try {
+            startActivity(open);
+          } catch (ActivityNotFoundException missing) {
+            toast("Установите DPKS и проверьте наличие оригинала книги.");
+          }
+        })
+        .setPositiveButton("Действия", (d, which) ->
+            showDpksEntryActions(entry, requestedSpace, linkedCompetency))
+        .show();
+  }
+
+  private void showDpksEntryActions(SourceBridge.Entry entry, String requestedSpace,
+                                    String linkedCompetency) {
+    if (busy || !requestedSpace.equals(space)) return;
+    String[] actions = linkedCompetency == null
+        ? new String[]{"Привязать к компетенции", "Удалить локальную копию"}
+        : new String[]{"Изменить компетенцию", "Убрать привязку", "Удалить локальную копию"};
+    new AlertDialog.Builder(this)
+        .setTitle("Действия с материалом DPKS")
+        .setItems(actions, (d, which) -> {
+          if (which == 0) chooseDpksCompetency(entry, requestedSpace);
+          else if (linkedCompetency != null && which == 1)
+            clearDpksCompetency(entry, requestedSpace);
+          else deleteDpksSource(entry, requestedSpace);
+        })
+        .setNegativeButton("Отмена", null)
+        .show();
+  }
+
+  private void chooseDpksCompetency(SourceBridge.Entry entry, String requestedSpace) {
+    if (busy || !requestedSpace.equals(space)) return;
+    showLoading(true);
+    worker.execute(() -> {
+      try {
+        JSONObject snapshot = engine.request("snapshot", object("space", requestedSpace));
+        JSONArray competencies = snapshot.getJSONArray("competencies");
+        String[] ids = new String[competencies.length()];
+        String[] labels = new String[ids.length];
+        for (int i = 0; i < ids.length; i++) {
+          JSONObject item = competencies.getJSONObject(i);
+          ids[i] = item.getString("id");
+          labels[i] = item.optString("title", ids[i]) + " · " + ids[i];
+        }
+        runOnUiThread(() -> {
+          if (isDestroyed()) return;
+          showLoading(false);
+          if (!requestedSpace.equals(space)) return;
+          if (ids.length == 0) {
+            toast("В этом пространстве ещё нет компетенций.");
+            return;
+          }
+          new AlertDialog.Builder(this)
+              .setTitle("Выберите компетенцию")
+              .setItems(labels, (d, which) ->
+                  new AlertDialog.Builder(this)
+                      .setTitle("Связать материал с компетенцией?")
+                      .setMessage(ids[which]
+                          + "\n\nЭто только ручная ссылка на источник. "
+                          + "Попытка, оценка и статус «освоено» не создаются.")
+                      .setNegativeButton("Отмена", null)
+                      .setPositiveButton("Связать", (confirm, button) ->
+                          saveDpksCompetency(entry, requestedSpace, ids[which], ids))
+                      .show())
+              .setNegativeButton("Отмена", null)
+              .show();
+        });
+      } catch (Exception e) {
+        runOnUiThread(() -> {
+          if (isDestroyed()) return;
+          showLoading(false);
+          error(e);
+        });
+      }
+    });
+  }
+
+  private void saveDpksCompetency(SourceBridge.Entry entry, String requestedSpace,
+                                  String competency, String[] knownCompetencies) {
+    if (busy || !requestedSpace.equals(space)) return;
+    showLoading(true);
+    worker.execute(() -> {
+      try {
+        SourceCompetencyLink.bind(engine.home, requestedSpace, entry.name, competency,
+            new HashSet<>(Arrays.asList(knownCompetencies)));
+        runOnUiThread(() -> {
+          if (isDestroyed()) return;
+          showLoading(false);
+          toast("Источник привязан без изменения оценки знаний");
+          if (requestedSpace.equals(space)) showDpksSources();
+        });
+      } catch (Exception e) {
+        runOnUiThread(() -> {
+          if (isDestroyed()) return;
+          showLoading(false);
+          error(e);
+        });
+      }
+    });
+  }
+
+  private void clearDpksCompetency(SourceBridge.Entry entry, String requestedSpace) {
+    if (busy || !requestedSpace.equals(space)) return;
+    showLoading(true);
+    worker.execute(() -> {
+      try {
+        SourceCompetencyLink.clear(engine.home, requestedSpace, entry.name);
+        runOnUiThread(() -> {
+          if (isDestroyed()) return;
+          showLoading(false);
+          toast("Привязка удалена; исходный материал сохранён");
+          if (requestedSpace.equals(space)) showDpksSources();
+        });
+      } catch (Exception e) {
+        runOnUiThread(() -> {
+          if (isDestroyed()) return;
+          showLoading(false);
+          error(e);
+        });
+      }
+    });
+  }
+
+  private void deleteDpksSource(SourceBridge.Entry entry, String requestedSpace) {
+    if (busy || !requestedSpace.equals(space)) return;
+    new AlertDialog.Builder(this)
+        .setTitle("Удалить импортированный фрагмент?")
+        .setMessage("Удалятся копия и её привязка к компетенции только в DPLearn. "
+            + "Оригинал DPKS и журнал учебных попыток не изменятся.")
+        .setNegativeButton("Отмена", null)
+        .setPositiveButton("Удалить", (ignored, confirm) -> {
+          if (busy || !requestedSpace.equals(space)) return;
+          showLoading(true);
+          worker.execute(() -> {
+            try {
+              SourceBridge.delete(engine.home, requestedSpace, entry.name);
+              runOnUiThread(() -> {
+                if (isDestroyed()) return;
+                showLoading(false);
+                toast("Импортированный материал и привязка удалены");
+                if (requestedSpace.equals(space)) showDpksSources();
+              });
+            } catch (Exception e) {
+              runOnUiThread(() -> {
+                if (isDestroyed()) return;
+                showLoading(false);
+                error(e);
+              });
+            }
+          });
+        })
+        .show();
+  }
+
   private void chooseSpace() {
     api(
         "init",
@@ -1661,7 +1884,7 @@ public final class MainActivity extends Activity {
             ids[i] = spaces.optString(i);
             titles[i] =
                 ids[i].equals("pilot")
-                    ? "Пилот · Байес и вероятность"
+                    ? "Пилот · Программирование, C++ и ИИ"
                     : ids[i].equals("personal") ? "Мои данные · своё пространство" : ids[i];
           }
           new AlertDialog.Builder(this)
@@ -1783,6 +2006,26 @@ public final class MainActivity extends Activity {
                   }
                 });
           });
+    } else if (request == IMPORT_SOURCE) {
+      final String requestedSpace = space;
+      showLoading(true);
+      worker.execute(() -> {
+        try (InputStream in = getContentResolver().openInputStream(uri)) {
+          SourceBridge.importSelected(in, engine.home, requestedSpace);
+          runOnUiThread(() -> {
+            if (isDestroyed()) return;
+            showLoading(false);
+            toast("Источник DPKS импортирован без оценки знаний");
+            if (requestedSpace.equals(space)) showDpksSources();
+          });
+        } catch (Exception e) {
+          runOnUiThread(() -> {
+            if (isDestroyed()) return;
+            showLoading(false);
+            error(e);
+          });
+        }
+      });
     } else if (request == IMPORT) {
       showLoading(true);
       worker.execute(

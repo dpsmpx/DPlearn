@@ -56,7 +56,8 @@ chaquopy {
 // never maintained as an Android-specific fork.
 tasks.register('syncRepositoryAssets', Sync) {
     from('../..') {
-        include 'examples/pilot/**', 'learner/**', 'docs/**', 'prompts/**', 'tests/scenarios/**', 'ROADMAP/**'
+        // Ship only the synthetic Bayes fixture used by the offline simulation report.
+        include 'examples/pilot/**', 'learner/**', 'docs/**', 'prompts/**', 'tests/scenarios/**', 'tests/fixtures/bayes/**', 'ROADMAP/**'
         exclude '**/__pycache__/**', '**/*.pyc'
     }
     into layout.buildDirectory.dir('generated/repositoryAssets/repository')

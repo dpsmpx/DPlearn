@@ -21,14 +21,28 @@ public class DeviceTest {
     Engine engine = new Engine(context);
     engine.initialize();
     JSONObject snapshot = engine.request("snapshot", Engine.object("space", "pilot"));
-    assertEquals(5, snapshot.getJSONArray("competencies").length());
-    assertEquals(
-        "prob.bayes.s", snapshot.getJSONArray("actions").getJSONObject(0).getString("competency"));
+    org.json.JSONArray competencies = snapshot.getJSONArray("competencies");
+    assertEquals(16, competencies.length()); // 5 programming + 6 C++ + 5 AI development
+    String planned = snapshot.getJSONArray("actions").getJSONObject(0).getString("competency");
+    boolean plannedIsKnown = false;
+    for (int i = 0; i < competencies.length(); i++) {
+      if (planned.equals(competencies.getJSONObject(i).getString("id"))) {
+        plannedIsKnown = true;
+        break;
+      }
+    }
+    assertTrue("Plan references a missing competency", plannedIsKnown);
     String scenario =
         engine
             .request("report", Engine.object("space", "pilot", "kind", "simulate"))
             .getString("text");
-    assertTrue(scenario.contains("mastered"));
+    // The packaged Bayes fixture is a one-step baseline with no mastery evidence.
+    assertTrue("Synthetic scenario missing its anchored competency",
+        scenario.contains("prob.bayes.s"));
+    assertTrue("Synthetic scenario did not meet its expectations",
+        scenario.contains("✓ все сбылись"));
+    assertFalse("Synthetic scenario reported a failed expectation",
+        scenario.contains("✗ "));
     JSONObject task =
         engine.request(
             "start",
@@ -36,7 +50,7 @@ public class DeviceTest {
                 "space",
                 "pilot",
                 "item",
-                "basic.know.define",
+                "prog.vars.types",
                 "confidence",
                 80,
                 "mode",
